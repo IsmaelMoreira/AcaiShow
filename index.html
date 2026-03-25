@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Açaí Show | Espetáculo de Sabor</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- React, ReactDOM, Framer Motion e React Icons via CDN -->
+  <script src="https://unpkg.com/react@18.2.0/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+  <script src="https://unpkg.com/react-icons@4.11.0/lib/esm/index.js"></script>
+  <!-- Para usar JSX precisamos do Babel standalone -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    /* Customizações extras */
+    body {
+      font-family: 'Poppins', sans-serif;
+    }
+    .organic-wave svg {
+      display: block;
+    }
+  </style>
+</head>
+<body class="bg-[#4B0082] m-0 p-0 overflow-x-hidden">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    // Importações simuladas (como estamos no browser, usamos as variáveis globais)
+    const { useState, useEffect, useRef } = React;
+    const { motion, useAnimation, useInView } = FramerMotion;
+    // React Icons – precisamos acessar pelo objeto global
+    const { FaWhatsapp, FaLeaf, FaBolt, FaHeart, FaInstagram, FaFacebook } = ReactIcons;
+    const { MdDeliveryDining, MdPayment, MdMenuBook } = ReactIcons;
+
+    // Componente OrganicWave
+    const OrganicWave = ({ color = "#4B0082", flip = false }) => {
+      return React.createElement('div', {
+        className: "relative w-full overflow-hidden leading-none",
+        style: { height: "70px" }
+      }, React.createElement('svg', {
+        className: "absolute bottom-0 w-full h-full",
+        viewBox: "0 0 1200 120",
+        preserveAspectRatio: "none",
+        style: { transform: flip ? "rotate(180deg)" : "none" }
+      }, React.createElement('path', {
+        d: "M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z",
+        fill: color,
+        opacity: "1"
+      })));
+    };
+
+    // Componente MenuItem
+    const MenuItem = ({ item, index }) => {
+      const whatsappMessage = encodeURIComponent(`Olá! Gostaria de pedir o ${item.name} do cardápio Açaí Show.`);
+      const whatsappLink = `https://wa.me/5511999999999?text=${whatsappMessage}`;
+
+      return React.createElement(motion.div, {
+        initial: { opacity: 0, y: 50, rotateX: -15 },
+        whileInView: { opacity: 1, y: 0, rotateX: 0 },
+        viewport: { once: true, margin: "-50px" },
+        transition: { duration: 0.5, delay: index * 0.1, type: "spring", stiffness: 100 },
+        whileHover: { y: -8, scale: 1.02 },
+        className: "bg-[#3c0066] rounded-3xl overflow-hidden shadow-xl border border-[#FFD700]/30 hover:border-[#FFD700] transition-all duration-300"
+      }, [
+        React.createElement('div', { key: 'img', className: "h-48 overflow-hidden relative" },
+          React.createElement('img', { src: item.image, alt: item.name, className: "w-full h-full object-cover transition-transform duration-500 hover:scale-110" }),
+          React.createElement('div', { className: "absolute inset-0 bg-gradient-to-t from-[#4B0082] to-transparent opacity-60" })
+        ),
+        React.createElement('div', { key: 'content', className: "p-5" },
+          React.createElement('h3', { className: "text-2xl font-bold text-[#FFD700] font-[Poppins]" }, item.name),
+          React.createElement('p', { className: "text-gray-200 text-sm mt-1 font-light" }, item.description),
+          React.createElement('div', { className: "flex justify-between items-center mt-4" },
+            React.createElement('span', { className: "text-2xl font-black text-[#7CFC00]" }, item.price),
+            React.createElement('a', { href: whatsappLink, target: "_blank", rel: "noopener noreferrer", className: "bg-[#FFD700] text-[#4B0082] px-5 py-2 rounded-full font-bold text-sm flex items-center gap-2 shadow-md hover:shadow-[0_0_15px_#FFD700] transition-all duration-300 hover:scale-105" },
+              React.createElement(FaWhatsapp, { size: 16 }), " Pedir"
+            )
+          )
+        )
+      ]);
+    };
+
+    // App principal
+    const App = () => {
+      const controls = useAnimation();
+      const heroRef = useRef(null);
+      const isHeroInView = useInView(heroRef, { once: true });
+
+      useEffect(() => {
+        if (isHeroInView) {
+          controls.start("visible");
+        }
+      }, [controls, isHeroInView]);
+
+      const menuItems = [
+        { name: "Açaí Tradicional", description: "Açaí puro, granola crocante, banana e mel.", price: "R$ 22,90", image: "https://images.unsplash.com/photo-1597362925123-77861d3fbac7?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+        { name: "Power Açaí", description: "Açaí com whey, pasta de amendoim, morango e guaraná em pó.", price: "R$ 28,90", image: "https://images.unsplash.com/photo-1625582936790-3fd1da8e67d1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+        { name: "Delírio com Mel", description: "Creme de açaí especial, leite condensado, morango, banana e mel orgânico.", price: "R$ 32,90", image: "https://images.unsplash.com/photo-1601493700631-2b16ec4b4716?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" },
+        { name: "Tigela Fit", description: "Açaí zero lactose, chia, mix de castanhas, blueberry e pasta de amendoim.", price: "R$ 26,90", image: "https://images.pexels.com/photos/4614287/pexels-photo-4614287.jpeg?auto=compress&cs=tinysrgb&w=800&h=600&dpr=2" }
+      ];
+
+      const benefits = [
+        { icon: FaLeaf, title: "Ingredientes Naturais", desc: "Frutas frescas, açaí 100% puro e mel orgânico." },
+        { icon: FaBolt, title: "Energia que Move", desc: "Rico em antioxidantes, vitaminas e minerais." },
+        { icon: FaHeart, title: "Sabor Inesquecível", desc: "Combinações exclusivas que viram espetáculo." }
+      ];
+
+      const steps = [
+        { icon: MdMenuBook, title: "1. Escolha", desc: "Selecione seu bowl favorito no cardápio digital." },
+        { icon: FaWhatsapp, title: "2. Peça pelo WhatsApp", desc: "Clique no botão e envie seu pedido." },
+        { icon: MdDeliveryDining, title: "3. Receba em casa", desc: "Entregamos com todo carinho e agilidade." }
+      ];
+
+      const whatsappGeneralLink = "https://wa.me/5511999999999?text=Olá! Gostaria de fazer um pedido no Açaí Show.";
+
+      return React.createElement('div', { className: "bg-[#4B0082] text-white font-sans overflow-x-hidden" }, [
+        // Botão flutuante WhatsApp
+        React.createElement('a', { key: 'float-wa', href: whatsappGeneralLink, target: "_blank", rel: "noopener noreferrer", className: "fixed bottom-6 right-6 z-50 bg-[#25D366] p-4 rounded-full shadow-2xl hover:scale-110 transition-transform duration-300 hover:shadow-[0_0_20px_#25D366]" },
+          React.createElement(FaWhatsapp, { size: 28, className: "text-white" })
+        ),
+        // Header
+        React.createElement('header', { key: 'header', className: "flex justify-between items-center px-6 md:px-12 py-5 bg-[#3a0066]/80 backdrop-blur-sm sticky top-0 z-40 border-b border-[#FFD700]/30" },
+          React.createElement('h1', { className: "text-3xl md:text-4xl font-black tracking-tighter bg-gradient-to-r from-[#FFD700] to-[#7CFC00] bg-clip-text text-transparent" }, "AÇAÍ SHOW"),
+          React.createElement('div', { className: "flex gap-4" },
+            React.createElement('a', { href: "#menu", className: "hidden md:block text-[#FFD700] hover:text-[#7CFC00] font-semibold transition-colors" }, "Cardápio"),
+            React.createElement('a', { href: whatsappGeneralLink, target: "_blank", rel: "noopener noreferrer", className: "bg-[#FFD700] text-[#4B0082] px-5 py-2 rounded-full font-bold text-sm flex items-center gap-2 shadow-md hover:shadow-[0_0_15px_#FFD700] transition-all" },
+              React.createElement(FaWhatsapp, { size: 16 }), " Pedir Agora"
+            )
+          )
+        ),
+        // Hero Section
+        React.createElement('section', { key: 'hero', ref: heroRef, className: "relative px-6 md:px-12 py-12 md:py-20 overflow-hidden" },
+          React.createElement('div', { className: "max-w-7xl mx-auto grid md:grid-cols-2 gap-12 items-center" },
+            React.createElement(motion.div, {
+              initial: "hidden",
+              animate: controls,
+              variants: {
+                hidden: { opacity: 0, x: -50 },
+                visible: { opacity: 1, x: 0, transition: { duration: 0.6, staggerChildren: 0.2 } }
+              }
+            },
+              React.createElement(motion.h1, { variants: { hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }, className: "text-5xl md:text-7xl font-black leading-tight" },
+                React.createElement('span', { className: "text-[#FFD700]" }, "ESPETÁCULO"), " DE SABOR"
+              ),
+              React.createElement(motion.p, { variants: { hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }, className: "text-lg md:text-xl text-gray-200 mt-4 mb-8 font-light" },
+                "O açaí mais cremoso e vibrante, com frutas frescas e mel puro. Uma explosão gastronômica que vai te surpreender."
+              ),
+              React.createElement(motion.div, { variants: { hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }, className: "flex flex-wrap gap-4" },
+                React.createElement('a', { href: whatsappGeneralLink, target: "_blank", rel: "noopener noreferrer", className: "bg-[#FFD700] text-[#4B0082] px-8 py-3 rounded-full font-bold text-lg flex items-center gap-2 shadow-[0_0_15px_rgba(255,215,0,0.5)] hover:shadow-[0_0_25px_rgba(255,215,0,0.8)] transition-all hover:scale-105" },
+                  React.createElement(FaWhatsapp, { size: 20 }), " PEDIR AGORA"
+                ),
+                React.createElement('a', { href: "#menu", className: "border-2 border-[#FFD700] text-[#FFD700] px-8 py-3 rounded-full font-bold text-lg hover:bg-[#FFD700] hover:text-[#4B0082] transition-all" }, "VER CARDÁPIO")
+              )
+            ),
+            React.createElement(motion.div, {
+              initial: { opacity: 0, scale: 0.9, rotateY: 15 },
+              animate: { opacity: 1, scale: 1, rotateY: 0 },
+              transition: { duration: 0.8, type: "spring" },
+              className: "relative flex justify-center"
+            },
+              React.createElement('div', { className: "relative rounded-full bg-gradient-to-tr from-[#FFD700]/20 to-[#7CFC00]/20 p-2" },
+                React.createElement('img', { src: "https://images.unsplash.com/photo-1597362925123-77861d3fbac7?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80", alt: "Bowl de Açaí Show", className: "rounded-3xl shadow-2xl w-full max-w-md object-cover border-4 border-[#FFD700]/50 transform hover:scale-[1.02] transition-transform duration-500" }),
+                React.createElement('div', { className: "absolute -top-4 -right-4 bg-[#7CFC00] text-[#4B0082] font-bold py-1 px-3 rounded-full shadow-lg text-sm rotate-12" }, "+ FRUTAS FRESCAS")
+              )
+            )
+          ),
+          React.createElement('div', { className: "absolute bottom-0 left-0 w-full h-20 bg-gradient-to-t from-[#3a0066] to-transparent pointer-events-none" })
+        ),
+        React.createElement(OrganicWave, { color: "#4B0082", key: 'wave1' }),
+        // Benefícios
+        React.createElement('section', { key: 'benefits', className: "bg-[#3a0066] py-16 px-6 md:px-12" },
+          React.createElement('div', { className: "max-w-7xl mx-auto" },
+            React.createElement(motion.div, { initial: { opacity: 0, y: 30 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true }, transition: { duration: 0.5 }, className: "text-center mb-12" },
+              React.createElement('h2', { className: "text-4xl md:text-5xl font-black text-[#FFD700]" }, "SAÚDE & ENERGIA"),
+              React.createElement('div', { className: "w-24 h-1 bg-[#7CFC00] mx-auto mt-3 rounded-full" }),
+              React.createElement('p', { className: "text-gray-200 mt-4 max-w-2xl mx-auto" }, "Cada tigela é um show de nutrição e sabor, feita para dar aquele gás no seu dia.")
+            ),
+            React.createElement('div', { className: "grid md:grid-cols-3 gap-8" },
+              benefits.map((benefit, idx) =>
+                React.createElement(motion.div, {
+                  key: idx,
+                  initial: { opacity: 0, y: 40 },
+                  whileInView: { opacity: 1, y: 0 },
+                  viewport: { once: true },
+                  transition: { delay: idx * 0.1, duration: 0.5 },
+                  className: "text-center p-6 rounded-2xl bg-[#4B0082]/50 backdrop-blur-sm border border-[#FFD700]/20 hover:border-[#FFD700] transition-all group"
+                },
+                  React.createElement(benefit.icon, { className: "text-5xl text-[#7CFC00] mx-auto mb-4 group-hover:scale-110 transition-transform duration-300" }),
+                  React.createElement('h3', { className: "text-2xl font-bold text-[#FFD700]" }, benefit.title),
+                  React.createElement('p', { className: "text-gray-200 mt-2" }, benefit.desc)
+                )
+              )
+            )
+          )
+        ),
+        React.createElement(OrganicWave, { color: "#3a0066", flip: true, key: 'wave2' }),
+        // Cardápio
+        React.createElement('section', { id: "menu", key: 'menu', className: "py-20 px-6 md:px-12 bg-[#4B0082]" },
+          React.createElement('div', { className: "max-w-7xl mx-auto" },
+            React.createElement(motion.div, { initial: { opacity: 0, y: 30 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true }, className: "text-center mb-12" },
+              React.createElement('h2', { className: "text-4xl md:text-5xl font-black text-[#FFD700]" }, "CARDÁPIO DIGITAL"),
+              React.createElement('p', { className: "text-gray-200 mt-3 max-w-2xl mx-auto" }, "Escolha seu espetáculo favorito e peça agora mesmo pelo WhatsApp.")
+            ),
+            React.createElement('div', { className: "grid md:grid-cols-2 lg:grid-cols-4 gap-6" },
+              menuItems.map((item, idx) => React.createElement(MenuItem, { key: idx, item: item, index: idx }))
+            ),
+            React.createElement('div', { className: "flex justify-center mt-12" },
+              React.createElement('a', { href: whatsappGeneralLink, target: "_blank", rel: "noopener noreferrer", className: "bg-[#FFD700] text-[#4B0082] px-8 py-3 rounded-full font-bold text-lg flex items-center gap-2 shadow-lg hover:shadow-[0_0_20px_#FFD700] transition-all hover:scale-105" },
+                React.createElement(FaWhatsapp, { size: 22 }), " Ver Cardápio Completo e Pedir"
+              )
+            )
+          )
+        ),
+        React.createElement(OrganicWave, { color: "#4B0082", flip: true, key: 'wave3' }),
+        // Como Pedir
+        React.createElement('section', { key: 'steps', className: "bg-[#3a0066] py-20 px-6 md:px-12" },
+          React.createElement('div', { className: "max-w-7xl mx-auto" },
+            React.createElement(motion.div, { initial: { opacity: 0, y: 30 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true }, className: "text-center mb-12" },
+              React.createElement('h2', { className: "text-4xl md:text-5xl font-black text-[#FFD700]" }, "PEDIR É FÁCIL"),
+              React.createElement('div', { className: "w-24 h-1 bg-[#7CFC00] mx-auto mt-3 rounded-full" })
+            ),
+            React.createElement('div', { className: "grid md:grid-cols-3 gap-8" },
+              steps.map((step, idx) =>
+                React.createElement(motion.div, {
+                  key: idx,
+                  initial: { opacity: 0, scale: 0.9 },
+                  whileInView: { opacity: 1, scale: 1 },
+                  viewport: { once: true },
+                  transition: { delay: idx * 0.2 },
+                  className: "flex flex-col items-center text-center p-6 rounded-2xl bg-[#4B0082]/50 backdrop-blur-sm border border-[#FFD700]/30"
+                },
+                  React.createElement('div', { className: "bg-[#FFD700] p-4 rounded-full text-[#4B0082] mb-4" },
+                    React.createElement(step.icon, { size: 32 })
+                  ),
+                  React.createElement('h3', { className: "text-2xl font-bold text-[#FFD700]" }, step.title),
+                  React.createElement('p', { className: "text-gray-200 mt-2" }, step.desc)
+                )
+              )
+            )
+          )
+        ),
+        // Footer
+        React.createElement('footer', { key: 'footer', className: "bg-[#2c0048] py-12 px-6 border-t border-[#FFD700]/30" },
+          React.createElement('div', { className: "max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6" },
+            React.createElement('div', null,
+              React.createElement('h2', { className: "text-3xl font-black text-[#FFD700]" }, "AÇAÍ SHOW"),
+              React.createElement('p', { className: "text-gray-300 text-sm mt-1" }, "O verdadeiro espetáculo de sabor.")
+            ),
+            React.createElement('div', { className: "flex gap-6" },
+              React.createElement('a', { href: "#", className: "text-[#FFD700] hover:text-[#7CFC00] transition-colors" }, React.createElement(FaInstagram, { size: 28 })),
+              React.createElement('a', { href: "#", className: "text-[#FFD700] hover:text-[#7CFC00] transition-colors" }, React.createElement(FaFacebook, { size: 28 })),
+              React.createElement('a', { href: whatsappGeneralLink, target: "_blank", rel: "noopener noreferrer", className: "text-[#FFD700] hover:text-[#7CFC00] transition-colors" }, React.createElement(FaWhatsapp, { size: 28 }))
+            ),
+            React.createElement('p', { className: "text-gray-400 text-sm" }, "© 2025 Açaí Show - Todos os direitos reservados.")
+          )
+        )
+      ]);
+    };
+
+    ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+  </script>
+</body>
+</html>
